@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="MyBudget — إدارة الدخل والمصروفات والميزانية والادخار بسهولة.">
+  <meta name="theme-color" content="#f5f7fb">
+  <title>MyBudget | Personal Budget Manager</title>
+  <link id="bootstrapCss" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="#dashboard"><span class="brand-symbol">M</span><span>MyBudget<small>إدارة أموالك بوضوح</small></span></a>
+    <nav class="side-nav" aria-label="التنقل الرئيسي">
+      <a class="nav-link active" href="#dashboard"><span class="nav-icon">▦</span>لوحة التحكم</a>
+      <a class="nav-link" href="#transactions"><span class="nav-icon">↕</span>المعاملات</a>
+      <a class="nav-link" href="#wallets"><span class="nav-icon">▣</span>المحافظ</a>
+      <a class="nav-link" href="#transfers"><span class="nav-icon">⇄</span>التحويلات</a>
+      <a class="nav-link" href="#bills"><span class="nav-icon">▤</span>الفواتير</a>
+      <a class="nav-link" href="#budgets"><span class="nav-icon">◷</span>الميزانيات</a>
+      <a class="nav-link" href="#savings"><span class="nav-icon">◎</span>أهداف الادخار</a>
+      <a class="nav-link" href="#reports"><span class="nav-icon">▥</span>التقارير</a>
+      <a class="nav-link" href="#settings"><span class="nav-icon">⚙</span>الإعدادات</a>
+    </nav>
+    <div class="sidebar-bottom">
+      <div class="privacy-card"><span class="privacy-icon">🔒</span><div><strong>خصوصيتك أولاً</strong><small>بياناتك محفوظة في متصفحك.</small></div></div>
+      <button class="btn btn-light w-100" id="sidebarAdd">+ إضافة معاملة</button>
+      <small class="version-label">MyBudget · Version 2.8.0</small>
+    </div>
+  </aside>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <button class="icon-btn mobile-menu" id="mobileMenu" aria-label="فتح القائمة">☰</button>
+      <div class="topbar-title"><span class="topbar-kicker">مساحتك المالية</span><strong id="pageTitle">لوحة التحكم</strong></div>
+      <div class="topbar-actions">
+        <button class="icon-btn" id="quickTheme" title="تغيير المظهر" aria-label="تغيير المظهر">☾</button>
+        <button class="profile-chip" id="profileInfo" type="button"><span class="profile-avatar">M</span><span class="d-none d-sm-inline">وضع الزائر</span></button>
+      </div>
+    </header>
+
+    <main class="main-content container-fluid">
+      <section id="dashboard" class="page-section">
+        <div class="welcome-row">
+          <div><div class="date-pill" id="todayLabel">اليوم</div><h1>أهلاً بك في <span class="brand-text">MyBudget</span></h1><p>خطوة صغيرة اليوم تصنع فرقًا كبيرًا في مستقبلك المالي.</p></div>
+          <div class="month-control"><label for="monthFilter">الفترة</label><input type="month" id="monthFilter" class="form-control"></div>
+        </div>
+
+        <div class="summary-grid">
+          <article class="stat-card"><div class="stat-top"><span>إجمالي الدخل</span><span class="stat-icon green">↙</span></div><strong id="incomeTotal">$0.00</strong><small>الدخل المسجل خلال الشهر</small><div class="stat-bottom"><span class="mini-dot green-bg"></span> مصادر دخلك</div></article>
+          <article class="stat-card"><div class="stat-top"><span>إجمالي المصروفات</span><span class="stat-icon red">↗</span></div><strong id="expenseTotal">$0.00</strong><small>المصروفات المسجلة خلال الشهر</small><div class="stat-bottom"><span class="mini-dot red-bg"></span> نفقاتك الشهرية</div></article>
+          <article class="stat-card"><div class="stat-top"><span>الرصيد الصافي</span><span class="stat-icon blue">＝</span></div><strong id="balanceTotal">$0.00</strong><small>الدخل ناقص المصروفات</small><div class="stat-bottom"><span class="mini-dot blue-bg"></span> وضعك المالي الحالي</div></article>
+          <article class="stat-card"><div class="stat-top"><span>معدل الادخار</span><span class="stat-icon purple">◎</span></div><strong id="savingRate">0%</strong><small>نسبة الرصيد إلى الدخل</small><div class="stat-bottom"><span class="mini-dot purple-bg"></span> هدف جيد: 20%</div></article>
+        </div>
+
+        <section class="surface wallet-overview mt-4">
+          <div class="section-heading"><div><h2>محافظك المالية</h2><p>إجمالي الأرصدة الحالية في جميع المحافظ</p></div><button class="btn btn-outline-primary" id="quickWalletAdd">+ إضافة محفظة</button></div>
+          <div class="wallet-total" id="walletTotal">0.00</div><div id="walletDashboardList" class="wallet-grid"></div>
+        </section>
+        <div class="content-grid">
+          <section class="surface chart-panel" id="reports">
+            <div class="section-heading"><div><h2>نظرة على التدفق المالي</h2><p>مقارنة الدخل والمصروفات خلال الفترة المحددة</p></div><span class="soft-badge">ملخص شهري</span></div>
+            <div class="chart-wrap"><canvas id="cashflowChart" height="150" aria-label="مخطط الدخل والمصروفات"></canvas><div class="chart-empty d-none" id="chartEmpty">أضف معاملات لتظهر بيانات المخطط.</div></div>
+            <div class="chart-legend"><span><i class="legend-dot income"></i>الدخل</span><span><i class="legend-dot expense"></i>المصروفات</span></div>
+          </section>
+          <section class="surface category-panel">
+            <div class="section-heading"><div><h2>أين تذهب أموالك؟</h2><p>توزيع المصروفات حسب الفئة</p></div></div>
+            <div id="categoryBreakdown" class="category-breakdown"></div>
+          </section>
+        </div>
+
+        <section class="surface mt-4" id="transactions">
+          <div class="section-heading section-heading-wrap"><div><h2>أحدث المعاملات</h2><p>سجلاتك المالية للشهر المحدد</p></div><div class="heading-actions"><input id="searchTransactions" class="form-control search-input" placeholder="ابحث عن معاملة..." aria-label="البحث عن معاملة"><select id="typeFilter" class="form-select transaction-filter" aria-label="نوع المعاملة"><option value="all">كل الأنواع</option><option value="income">دخل</option><option value="expense">مصروف</option></select><select id="categoryFilter" class="form-select transaction-filter" aria-label="تصفية الفئة"><option value="all">كل الفئات</option><option>السكن</option><option>الطعام</option><option>المواصلات</option><option>الفواتير</option><option>الصحة</option><option>التسوق</option><option>الترفيه</option><option>الاشتراكات</option><option>أخرى</option></select><button class="btn btn-primary" id="addTransactionBtn">+ إضافة معاملة</button></div></div>
+          <div class="table-responsive"><table class="table transaction-table align-middle"><thead><tr><th>التفاصيل</th><th>الفئة</th><th>التاريخ</th><th>المبلغ</th><th></th></tr></thead><tbody id="transactionsBody"></tbody></table></div>
+          <div id="emptyTransactions" class="empty-state"><div class="empty-illustration">↕</div><strong>لا توجد معاملات حتى الآن</strong><p>أضف دخلك أو مصروفاتك لتبدأ بمتابعة ميزانيتك.</p><button class="btn btn-primary" id="emptyAddBtn">إضافة أول معاملة</button></div>
+        </section>
+      </section>
+
+      <section id="wallets" class="page-section surface standalone-section"><div class="section-heading"><div><h2>المحافظ المالية</h2><p>أنشئ محافظك وحدد الرصيد الافتتاحي لكل واحدة.</p></div></div>
+        <form id="walletForm" class="form-grid three-cols"><div><label class="form-label" for="walletName">اسم المحفظة</label><input class="form-control" id="walletName" maxlength="40" required></div><div><label class="form-label" for="walletOpening">الرصيد الافتتاحي</label><input class="form-control" id="walletOpening" type="number" step="0.01" value="0" required></div><div class="form-action"><button class="btn btn-primary w-100">إضافة محفظة</button></div></form><div id="walletsList" class="wallet-grid"></div></section>
+      <section id="transfers" class="page-section surface standalone-section"><div class="section-heading"><div><h2>التحويل بين المحافظ</h2><p>التحويل لا يُحتسب كدخل أو مصروف.</p></div></div>
+        <form id="transferForm" class="form-grid three-cols"><div><label class="form-label" for="transferFrom">من محفظة</label><select class="form-select" id="transferFrom"></select></div><div><label class="form-label" for="transferTo">إلى محفظة</label><select class="form-select" id="transferTo"></select></div><div><label class="form-label" for="transferAmount">المبلغ</label><input class="form-control" id="transferAmount" type="number" min="0.01" step="0.01" required></div><div><label class="form-label" for="transferDate">التاريخ</label><input class="form-control" id="transferDate" type="date" required></div><div class="form-action"><button class="btn btn-primary w-100">تنفيذ التحويل</button></div></form><div id="transfersList" class="wallet-grid"></div></section>
+      <section id="bills" class="page-section surface standalone-section"><div class="section-heading"><div><h2>الفواتير والالتزامات</h2><p>سجّل الفواتير المتكررة وتابع مواعيد استحقاقها.</p></div></div>
+        <form id="billForm" class="form-grid three-cols"><div><label class="form-label" for="billName">اسم الفاتورة</label><input class="form-control" id="billName" maxlength="60" required></div><div><label class="form-label" for="billAmount">المبلغ</label><input class="form-control" id="billAmount" type="number" min="0.01" step="0.01" required></div><div><label class="form-label" for="billDue">تاريخ الاستحقاق</label><input class="form-control" id="billDue" type="date" required></div><div><label class="form-label" for="billCategory">الفئة</label><select class="form-select" id="billCategory"><option>الفواتير</option><option>السكن</option><option>الاشتراكات</option><option>أخرى</option></select></div><div><label class="form-label" for="billWallet">الدفع من محفظة</label><select class="form-select" id="billWallet"></select></div><div><label class="form-label" for="billFrequency">التكرار</label><select class="form-select" id="billFrequency"><option value="monthly">شهري</option><option value="weekly">أسبوعي</option><option value="yearly">سنوي</option><option value="once">مرة واحدة</option></select></div><div class="form-action"><button class="btn btn-primary w-100">إضافة فاتورة</button></div></form><div class="d-flex justify-content-end my-3"><button class="btn btn-outline-secondary btn-sm" id="enableBillNotifications" type="button">تفعيل تنبيهات الفواتير</button></div><p class="text-secondary small">تظهر التنبيهات أثناء فتح التطبيق فقط، وتتطلب إذن الإشعارات من المتصفح.</p><div id="billsList" class="wallet-grid"></div></section>
+      <section id="budgets" class="page-section surface standalone-section">
+        <div class="section-heading"><div><h2>الميزانيات الشهرية</h2><p>ضع حدودًا للفئات وتابع مقدار ما أنفقته.</p></div></div>
+        <form id="budgetForm" class="form-grid three-cols">
+          <div><label class="form-label" for="budgetCategory">الفئة</label><select class="form-select" id="budgetCategory"><option>السكن</option><option>الطعام</option><option>المواصلات</option><option>الفواتير</option><option>الصحة</option><option>التسوق</option><option>الترفيه</option><option>الاشتراكات</option><option>أخرى</option></select></div>
+          <div><label class="form-label" for="budgetAmount">الحد الشهري (CAD)</label><input class="form-control" id="budgetAmount" type="number" min="0.01" step="0.01" placeholder="مثلاً 500" required></div>
+          <div class="form-action"><button class="btn btn-primary w-100">حفظ الميزانية</button></div>
+        </form>
+        <div id="budgetsList" class="budget-grid"></div>
+      </section>
+
+      <section id="savings" class="page-section surface standalone-section">
+        <div class="section-heading"><div><h2>أهداف الادخار</h2><p>حوّل خططك إلى أهداف واضحة وقابلة للمتابعة.</p></div></div>
+        <form id="savingsForm" class="form-grid three-cols">
+          <div><label class="form-label" for="goalName">اسم الهدف</label><input class="form-control" id="goalName" maxlength="60" placeholder="مثلاً: صندوق الطوارئ" required></div>
+          <div><label class="form-label" for="goalTarget">المبلغ المستهدف (CAD)</label><input class="form-control" id="goalTarget" type="number" min="0.01" step="0.01" required placeholder="5000"></div>
+          <div><label class="form-label" for="goalCurrent">المبلغ المدخر حاليًا (CAD)</label><input class="form-control" id="goalCurrent" type="number" min="0" step="0.01" value="0" required></div>
+          <div><label class="form-label" for="goalMonths">المدة بالأشهر</label><input class="form-control" id="goalMonths" type="number" min="1" step="1" required placeholder="12"></div>
+          <div class="form-action"><button class="btn btn-primary w-100">إضافة هدف الادخار</button></div>
+        </form>
+        <div id="goalsList" class="goal-grid"></div>
+      </section>
+
+      <section id="settings" class="page-section surface standalone-section">
+        <div class="section-heading"><div><h2>الإعدادات</h2><p>خصص تجربة MyBudget حسب تفضيلاتك.</p></div></div>
+        <div class="settings-list">
+          <div class="setting-row"><div><strong>لغة الموقع</strong><p>اختر لغة واجهة MyBudget.</p></div><select class="form-select setting-control" id="languageSetting"><option value="en">English</option><option value="fr">Français</option><option value="ar">العربية</option><option value="es">Español</option><option value="de">Deutsch</option><option value="zh">中文</option></select></div>
+          <div class="setting-row"><div><strong>المظهر</strong><p>اختر بين المظهر الفاتح والداكن.</p></div><select class="form-select setting-control" id="themeSetting"><option value="light">فاتح</option><option value="dark">داكن</option></select></div>
+          <div class="setting-row"><div><strong>العملة</strong><p>العملة المستخدمة في عرض المبالغ.</p></div><select class="form-select setting-control" id="currencySetting"><option value="CAD">الدولار الكندي (CAD)</option><option value="USD">الدولار الأمريكي (USD)</option><option value="EUR">اليورو (EUR)</option><option value="GBP">الجنيه الإسترليني (GBP)</option><option value="SAR">الريال السعودي (SAR)</option><option value="EGP">الجنيه المصري (EGP)</option></select></div>
+          <div class="setting-row"><div><strong>تنسيق التاريخ</strong><p>طريقة عرض التواريخ في القوائم.</p></div><select class="form-select setting-control" id="dateSetting"><option value="iso">YYYY-MM-DD</option><option value="arabic">التاريخ العربي</option></select></div>
+          <div class="setting-row"><div><strong>النسخ الاحتياطي</strong><p>نزّل نسخة من بياناتك أو استعدها من ملف سابق. تحقّق من الملف قبل استبدال بياناتك الحالية.</p></div><div class="setting-buttons"><button class="btn btn-outline-primary" id="exportBtn">تصدير JSON</button><button class="btn btn-outline-primary" id="exportCsvBtn">تصدير CSV</button><label class="btn btn-outline-secondary mb-0" for="importFile">استيراد نسخة</label><input class="visually-hidden" id="importFile" type="file" accept=".json,application/json"></div></div>
+          <div class="setting-row danger-row"><div><strong>حذف جميع البيانات</strong><p>احذف المعاملات والميزانيات والأهداف من هذا المتصفح نهائيًا.</p></div><button class="btn btn-outline-danger" id="clearDataBtn">حذف البيانات</button></div>
+        </div>
+        <div class="privacy-note"><strong>🔒 الخصوصية:</strong> لا تحتاج إلى حساب. تُحفظ البيانات على جهازك في المتصفح الحالي فقط. لا تدخل معلومات حساسة، واحتفظ بنسخة احتياطية إذا كانت بياناتك مهمة.</div>
+      </section>
+
+      <footer class="app-footer"><span>MyBudget © <span id="year"></span></span><span>أموالك، بوضوح أكبر.</span></footer>
+    </main>
+  </div>
+
+  <div class="modal fade" id="transactionModal" tabindex="-1" aria-labelledby="transactionModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered"><div class="modal-content modal-card">
+      <div class="modal-header"><div><h2 class="modal-title fs-5" id="transactionModalLabel">إضافة معاملة</h2><p class="small text-secondary mb-0">أدخل التفاصيل أدناه.</p></div><button type="button" class="btn-close ms-0" data-bs-dismiss="modal" aria-label="إغلاق"></button></div>
+      <form id="transactionForm">
+        <div class="modal-body">
+          <div class="type-switch mb-3"><label><input type="radio" name="type" value="expense" checked><span>مصروف</span></label><label><input type="radio" name="type" value="income"><span>دخل</span></label></div>
+          <div class="mb-3"><label class="form-label" for="description">الوصف</label><input class="form-control" id="description" maxlength="80" required placeholder="مثلاً: فاتورة الكهرباء"></div>
+          <div class="row g-3 mb-3"><div class="col-6"><label class="form-label" for="amount">المبلغ</label><input class="form-control" id="amount" type="number" min="0.01" step="0.01" required placeholder="0.00"></div><div class="col-6"><label class="form-label" for="category">الفئة</label><select class="form-select" id="category"><option>السكن</option><option>الطعام</option><option>المواصلات</option><option>الفواتير</option><option>الصحة</option><option>التسوق</option><option>الترفيه</option><option>الاشتراكات</option><option>الراتب</option><option>عمل حر</option><option>أخرى</option></select></div><div class="col-12"><label class="form-label" for="transactionWallet">المحفظة</label><select class="form-select" id="transactionWallet"></select></div></div>
+          <div class="mb-3"><label class="form-label" for="transactionDate">التاريخ</label><input class="form-control" id="transactionDate" type="date" required></div>
+          <div class="mb-3"><label class="form-label" for="transactionNotes">ملاحظات</label><textarea class="form-control" id="transactionNotes" rows="2" maxlength="500" placeholder="أضف تفاصيل إضافية (اختياري)"></textarea></div>
+          <div class="mb-3"><label class="form-label" for="transactionTags">علامات</label><input class="form-control" id="transactionTags" maxlength="120" placeholder="مثلاً: عمل، مهم، سفر"><small class="text-secondary">افصل بين العلامات بفاصلة.</small></div>
+          <div class="mb-3"><label class="form-label" for="transactionAttachment">إرفاق إيصال أو صورة (حتى 1.5 MB)</label><input class="form-control" id="transactionAttachment" type="file" accept="image/jpeg,image/png,image/webp,image/gif,application/pdf"><div class="form-check mt-2"><input class="form-check-input" type="checkbox" id="removeTransactionAttachment"><label class="form-check-label" for="removeTransactionAttachment">إزالة المرفق الحالي</label></div><small id="transactionAttachmentStatus" class="text-secondary"></small></div>
+          <label class="recurring-toggle"><input type="checkbox" id="transactionRecurring"> <span>تكرار هذه المعاملة شهريًا</span></label><input type="hidden" id="editingTransactionId">
+        </div>
+        <div class="modal-footer"><button type="button" class="btn btn-light" data-bs-dismiss="modal">إلغاء</button><button class="btn btn-primary" type="submit">حفظ المعاملة</button></div>
+      </form>
+    </div></div>
+  </div>
+
+  <div class="toast-container"><div id="appToast" class="toast app-notification" role="status" aria-live="polite" aria-atomic="true"><div class="notification-icon" id="toastIcon" aria-hidden="true">✓</div><div class="notification-copy"><strong id="toastTitle" class="notification-title">تم بنجاح</strong><div class="toast-body" id="toastMessage"></div></div><button type="button" class="btn-close notification-close" data-bs-dismiss="toast" aria-label="إغلاق"></button></div></div>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
